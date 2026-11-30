@@ -1,207 +1,84 @@
 package application;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeParseException;
+import java.util.Scanner;
 
 import entities.PainelAeroporto;
-import entities.Voo;
 import exception.BusinessException;
 
 public class Program {
 
-	public static void main(String args[]) {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        PainelAeroporto painel = new PainelAeroporto();
 
-		PainelAeroporto painel = new PainelAeroporto();
+        int opcao = -1;
 
-		try {
+        while (opcao != 0) {
+            System.out.println();
+            System.out.println("=== PAINEL DE AEROPORTO ===");
+            System.out.println("1 - Cadastrar voo");
+            System.out.println("2 - Listar voos");
+            System.out.println("3 - Alterar dados do voo");
+            System.out.println("4 - Avançar status do voo");
+            System.out.println("5 - Excluir voo");
+            System.out.println("6 - Consultar voo pelo número");
+            System.out.println("0 - Sair");
+            System.out.println("Selecione uma opção:");
 
-			painel.adicionarVoo("LA3456 ", "AZUL", LocalDateTime.parse("20/12/2025 12:55", Voo.FMT),
-					LocalDateTime.parse("21/12/2025 13:55", Voo.FMT), " Las Vegas ");
+            try {
+                opcao = Integer.parseInt(sc.nextLine());
 
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
+                switch (opcao) {
+                    case 1:
+                        System.out.println("Cadastro ainda não integrado.");
+                        break;
 
-		try {
+                    case 2:
+                        listarVoos(painel);
+                        break;
 
-			painel.adicionarVoo("la3456 ", "AZUL", LocalDateTime.parse("20/12/2025 12:55", Voo.FMT),
-					LocalDateTime.parse("21/12/2025 13:55", Voo.FMT), " Las Vegas ");
+                    case 3:
+                        System.out.println("Alteração de dados ainda não integrada.");
+                        break;
 
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
+                    case 4:
+                        System.out.println("Avanço de status ainda não integrado.");
+                        break;
 
-		try {
+                    case 5:
+                        System.out.println("Exclusão ainda não integrada.");
+                        break;
 
-			painel.adicionarVoo("ME2945 ", "GOol", LocalDateTime.parse("25/12/2025 12:55", Voo.FMT),
-					LocalDateTime.parse("26/12/2025 12:55", Voo.FMT), " Roma ");
+                    case 6:
+                        consultarVoo(sc, painel);
+                        break;
 
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
+                    case 0:
+                        System.out.println("Encerrando o programa...");
+                        break;
 
-		try {
+                    default:
+                        System.out.println("Opção inválida!");
+                        break;
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Opção inválida! Digite um número inteiro.");
+            } catch (BusinessException e) {
+                System.out.println("Erro: " + e.getMessage());
+            }
+        }
 
-			painel.adicionarVoo("5748GU", "Latam", LocalDateTime.parse("25/12/2025 12:55", Voo.FMT),
-					LocalDateTime.parse("26/12/2025 12:55", Voo.FMT), " Rio de Janeiro  ");
+        sc.close();
+    }
 
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
+    public static void listarVoos(PainelAeroporto painel) {
+        System.out.println(painel.tabelaDeVoos());
+    }
 
-		try {
+    public static void consultarVoo(Scanner sc, PainelAeroporto painel) {
+        System.out.println("Digite o número do voo:");
+        String numeroVoo = sc.nextLine();
 
-			System.out.println(painel.buscarVoo("la3456"));
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
-
-		try {
-
-			System.out.println(painel.tabelaDeVoos());
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-
-		}
-
-		try {
-
-			painel.buscarVoo("ZZ9999");
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
-
-		try {
-
-			PainelAeroporto painel2 = new PainelAeroporto();
-			painel2.adicionarVoo("    ", "    ", LocalDateTime.parse("22/12/2026 15:00", Voo.FMT),
-					LocalDateTime.parse("22/12/2026 15:30", Voo.FMT), "    ");
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		} catch (DateTimeParseException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
-
-		try {
-
-			System.out.println(painel.buscarVoo(null));
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
-
-		try {
-
-			painel.adicionarVoo("LA34563 ", "AZUL", LocalDateTime.parse("20/12/2025 12:55", Voo.FMT),
-					LocalDateTime.parse("21/12/2025 13:55", Voo.FMT), " Las Vegas ");
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
-
-		try {
-
-			System.out.println(painel.buscarVoo("    "));
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
-
-		try {
-
-			System.out.println(painel.avancarStatus("LA3456"));
-			System.out.println(painel.avancarStatus("LA3456"));
-			System.out.println(painel.avancarStatus("LA3456"));
-			System.out.println(painel.avancarStatus("LA3456"));
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
-
-		try {
-
-			painel.adicionarVoo("GI8934 ", "AZUL", LocalDateTime.parse("20/12/2025 12:55", Voo.FMT),
-					LocalDateTime.parse("21/12/2025 13:55", Voo.FMT), " Las Vegas ");
-			System.out.println(painel.avancarStatus("GI8934"));
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
-
-		try {
-
-			painel.removerVoo("LA3456");
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
-		
-		try {
-
-			System.out.println(painel.avancarStatus("5748GU"));
-			System.out.println(painel.avancarStatus("5748GU"));
-			System.out.println(painel.avancarStatus("5748GU"));
-			System.out.println(painel.avancarStatus("5748GU"));
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
-
-		try {
-
-			painel.alterarCompanhiaAerea("5748GU", "ROBALO");
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
-
-		try {
-
-			painel.alterarDestino("5748GU", "Utinga");
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
-
-		try {
-
-			painel.alterarHorarios("5748GU",LocalDateTime.parse("20/12/2025 12:55", Voo.FMT),
-					LocalDateTime.parse("21/12/2025 13:55", Voo.FMT));
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
-
-		try {
-
-			System.out.println(painel.tabelaDeVoos());
-
-		} catch (BusinessException e) {
-			System.out.println(e.getMessage());
-			e.printStackTrace();
-		}
-	}
+        System.out.println(painel.buscarVoo(numeroVoo));
+    }
 }
