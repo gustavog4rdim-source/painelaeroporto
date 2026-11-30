@@ -73,18 +73,17 @@ public class Voo {
 	public StatusVoo getStatus() {
 		return status;	
 	}
-
-	// "DECOLOU" é o último status possível//
+	
 	public StatusVoo avancarStatus() {
 		this.status = proximoStatus();
 		return this.status;
 	}
 	
-	private StatusVoo proximoStatus() {
+	// "DECOLOU" é o último status possível//
+	public StatusVoo proximoStatus() {
 		verificarDecolagem();
 		StatusVoo[] lista = StatusVoo.values();
-		status = lista[status.ordinal()+1];
-		return status;
+		return lista[status.ordinal()+1];
 	}
 
 	private void verificarHorario(LocalDateTime horarioEmbarque, LocalDateTime horarioSaida) {
