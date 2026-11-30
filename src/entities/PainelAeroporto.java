@@ -1,50 +1,81 @@
 package entities;
 
 import java.time.LocalDateTime;
+
 import java.util.ArrayList;
 import java.util.List;
 
+import entities.enums.StatusVoo;
 import exception.BusinessException;
 
 public class PainelAeroporto {
 
 	private List<Voo> voos = new ArrayList<>();
 
-	public boolean adicionarVoo(String numeroVoo, String companhiaAerea, LocalDateTime horarioEmbarque,
+	public void adicionarVoo(String numeroVoo, String companhiaAerea, LocalDateTime horarioEmbarque,
 			LocalDateTime horarioSaida, String destino) {
-		Voo voo = (new Voo(numeroVoo, companhiaAerea, horarioEmbarque, horarioSaida, destino));
-		if (existeVoo(numeroVoo) == true) {
+		Voo voo = new Voo(numeroVoo, companhiaAerea, horarioEmbarque, horarioSaida, destino);
+		if (existeVoo(numeroVoo)) {
 			throw new BusinessException("Voo já cadastrado");
-		} else {
-			return voos.add(voo);
 		}
+		voos.add(voo);
 	}
 
-	// Resolver posteriormente
 	public void removerVoo(String numeroVoo) {
-
+		Voo resultado = buscarVoo(numeroVoo);
+		if(resultado.getStatus() != StatusVoo.DECOLOU) {
+			throw new BusinessException("Voo impossível de remover pois ainda não decolou");
+		}
+		voos.remove(resultado);
 	}
 
 	public Voo buscarVoo(String numeroVoo) {
-		numeroVoo = Voo.padronizarTexto(numeroVoo);
-		if (buscaPrivada(numeroVoo) == null) {
+		Voo resultado = localizarVoo(numeroVoo);
+		if (resultado == null) {
 			throw new BusinessException("Voo inexistente");
-		} else {
-			return buscaPrivada(numeroVoo);
-		}
+		} 
+		return resultado;
+		
 	}
-
+	
+	public void alterarCompanhiaAerea(String numeroVoo, String companhiaAerea) {
+		buscarVoo(numeroVoo).alterarCompanhiaAerea(companhiaAerea);
+	}
+	
+	public void alterarHorarios(String numeroVoo, LocalDateTime horarioEmbarque, LocalDateTime horarioSaida) {
+		buscarVoo(numeroVoo).alterarHorarios(horarioEmbarque, horarioSaida);
+	}
+	
+	public void alterarDestino(String numeroVoo,String destino) {
+		buscarVoo(numeroVoo).alterarDestino(destino);
+	}
+	
+	public StatusVoo avancarStatus(String numeroVoo) {
+		Voo resultado = buscarVoo(numeroVoo);
+		return resultado.avancarStatus();
+		}
+	
+	public String tabelaDeVoos() {
+		if(voos.isEmpty()) {
+			return "Essa tabela não contém voos cadastrados ainda";
+			}
+		String formato = "%-13s| %-15s| %-19s| %-19s| %-16s| %-19s|%n";
+		StringBuilder sb = new StringBuilder();
+		String cabecalho = String.format(formato, "NÚMERO DO VOO", "COMPANHIA AÉREA", "HORÁRIO DE EMBARQUE", "HORÁRIO DE SAÍDA", "DESTINO", "STATUS DO VOO");
+		sb.append(cabecalho);
+		sb.append("-".repeat(cabecalho.stripTrailing().length())).append("%n".formatted());
+	
+		for (Voo voo : voos) {
+			sb.append(String.format(formato, voo.getNumeroVoo(), voo.getCompanhiaAerea(), Voo.FMT.format(voo.getHorarioEmbarque()), Voo.FMT.format(voo.getHorarioSaida()), voo.getDestino(), voo.getStatus()));
+		}
+		return sb.toString();
+	}
+	
 	private boolean existeVoo(String numeroVoo) {
-		numeroVoo = Voo.padronizarTexto(numeroVoo);
-		if (buscaPrivada(numeroVoo) == null) {
-			return false;
-		} else {
-			return true;
-		}
-
+		return localizarVoo(numeroVoo) != null ;
 	}
 
-	private Voo buscaPrivada(String numeroVoo) {
+	private Voo localizarVoo(String numeroVoo) {
 		numeroVoo = Voo.padronizarTexto(numeroVoo);
 		for (Voo v : voos) {
 			if (v.getNumeroVoo().equals(numeroVoo)) {
@@ -52,10 +83,6 @@ public class PainelAeroporto {
 			}
 		}
 		return null;
-	}
-
-	public String toString() {
-		return Voo.class.toString();
 	}
 
 }

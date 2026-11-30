@@ -15,7 +15,7 @@ public class Voo {
 	private String destino;
 	private StatusVoo status;
 
-	public static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+	public static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
 	public Voo(String numeroVoo, String companhiaAerea, LocalDateTime horarioEmbarque, LocalDateTime horarioSaida,
 			String destino) {
@@ -69,12 +69,21 @@ public class Voo {
 		verificarDados(destino, "Destino");
 		this.destino = padronizarTexto(destino);
 	}
+	
+	public StatusVoo getStatus() {
+		return status;	
+	}
 
-	// "DECOLOU" é o último status possível
+	// "DECOLOU" é o último status possível//
 	public StatusVoo avancarStatus() {
+		this.status = proximoStatus();
+		return this.status;
+	}
+	
+	private StatusVoo proximoStatus() {
 		verificarDecolagem();
 		StatusVoo[] lista = StatusVoo.values();
-		this.status = lista[status.ordinal() + 1];
+		status = lista[status.ordinal()+1];
 		return status;
 	}
 
@@ -86,7 +95,7 @@ public class Voo {
 			throw new BusinessException("Horários iguais são inválidos, o embarque deve ser antes da saída");
 		}
 		if (!horarioEmbarque.isBefore(horarioSaida)) {
-			throw new BusinessException("horário de saída inserido antes do embarque, insira um horário de saída após o embarque");
+			throw new BusinessException("Horário de saída inserido antes do embarque, insira um horário de saída após o embarque");
 		}
 	}
 
@@ -103,6 +112,9 @@ public class Voo {
 	}
 
 	public static String padronizarTexto(String entrada) {
+		if(entrada == null || entrada.isBlank()) {
+			throw new BusinessException("Entrada inválida, verifique as informações relacionadas ao campo");
+		}
 		entrada = entrada.trim();
 		entrada = entrada.toUpperCase();
 
@@ -114,5 +126,6 @@ public class Voo {
 		return numeroVoo + ", " + companhiaAerea + ", " + FMT.format(horarioEmbarque) + ", " + FMT.format(horarioSaida)
 				+ ", " + destino + ", " + status;
 	}
+	
 
 }
