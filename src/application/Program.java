@@ -26,7 +26,7 @@ public class Program {
             System.out.println("Selecione uma opção:");
 
             try {
-                opcao = Integer.parseInt(sc.nextLine());
+                opcao = Integer.parseInt(sc.nextLine().trim());
 
                 switch (opcao) {
                     case 1:
@@ -80,5 +80,6 @@ public class Program {
         String numeroVoo = sc.nextLine();
 
         System.out.println(painel.buscarVoo(numeroVoo));
+        System.out.println("Consulta realizada com sucesso.");
     }
 }
