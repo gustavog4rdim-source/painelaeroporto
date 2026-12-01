@@ -323,7 +323,7 @@ public class Program {
 				return null;
 			}
 			try {
-				Voo.verificarDados(entrada, nomeCampo);
+				Voo.validarTextoObrigatorio(entrada, nomeCampo);
 				return entrada;
 			} catch (BusinessException e) {
 				System.out.println("Erro: " + e.getMessage());
@@ -371,7 +371,7 @@ public class Program {
 				return null;
 			}
 			try {
-				Voo.verificarHorario(horarioEmbarque, horarioSaida);
+				Voo.validarHorario(horarioEmbarque, horarioSaida);
 				return horarioSaida;
 			} catch (BusinessException e) {
 				System.out.println("Erro: " + e.getMessage());

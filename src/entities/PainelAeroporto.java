@@ -36,10 +36,6 @@ public class PainelAeroporto {
 		return resultado;
 	}
 
-	public String consultarVoo(String numeroVoo) {
-		return buscarVoo(numeroVoo).detalhes();
-	}
-
 	public void alterarCompanhiaAerea(String numeroVoo, String companhiaAerea) {
 		buscarVoo(numeroVoo).alterarCompanhiaAerea(companhiaAerea);
 	}
@@ -54,10 +50,6 @@ public class PainelAeroporto {
 
 	public StatusVoo alterarStatus(String numeroVoo, StatusVoo novoStatus) {
 		return buscarVoo(numeroVoo).alterarStatus(novoStatus);
-	}
-
-	public StatusVoo avancarStatus(String numeroVoo) {
-		return buscarVoo(numeroVoo).avancarStatus();
 	}
 
 	public String tabelaDeVoos() {

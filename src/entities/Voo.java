@@ -19,10 +19,10 @@ public class Voo {
 
 	public Voo(String numeroVoo, String companhiaAerea, LocalDateTime horarioEmbarque, LocalDateTime horarioSaida,
 			String destino) {
-		verificarDados(numeroVoo, "Número do Voo");
-		verificarDados(companhiaAerea, "Companhia Aérea");
-		verificarDados(destino, "Destino");
-		verificarHorario(horarioEmbarque, horarioSaida);
+		validarTextoObrigatorio(numeroVoo, "Número do Voo");
+		validarTextoObrigatorio(companhiaAerea, "Companhia Aérea");
+		validarTextoObrigatorio(destino, "Destino");
+		validarHorario(horarioEmbarque, horarioSaida);
 		this.numeroVoo = padronizarTexto(numeroVoo);
 		this.companhiaAerea = padronizarTexto(companhiaAerea);
 		this.horarioEmbarque = horarioEmbarque;
@@ -40,8 +40,8 @@ public class Voo {
 	}
 
 	public void alterarCompanhiaAerea(String companhiaAerea) {
-		verificarDecolagem();
-		verificarDados(companhiaAerea, "Companhia Aérea");
+		validarDecolagem();
+		validarTextoObrigatorio(companhiaAerea, "Companhia Aérea");
 		this.companhiaAerea = padronizarTexto(companhiaAerea);
 	}
 
@@ -50,8 +50,8 @@ public class Voo {
 	}
 
 	public void alterarHorarios(LocalDateTime horarioEmbarque, LocalDateTime horarioSaida) {
-		verificarDecolagem();
-		verificarHorario(horarioEmbarque, horarioSaida);
+		validarDecolagem();
+		validarHorario(horarioEmbarque, horarioSaida);
 		this.horarioEmbarque = horarioEmbarque;
 		this.horarioSaida = horarioSaida;
 	}
@@ -65,8 +65,8 @@ public class Voo {
 	}
 
 	public void alterarDestino(String destino) {
-		verificarDecolagem();
-		verificarDados(destino, "Destino");
+		validarDecolagem();
+		validarTextoObrigatorio(destino, "Destino");
 		this.destino = padronizarTexto(destino);
 	}
 
@@ -109,12 +109,12 @@ public class Voo {
 
 	// "DECOLOU" é o último status possível
 	public StatusVoo proximoStatus() {
-		verificarDecolagem();
+		validarDecolagem();
 		StatusVoo[] lista = StatusVoo.values();
 		return lista[status.ordinal() + 1];
 	}
 
-	public static void verificarHorario(LocalDateTime horarioEmbarque, LocalDateTime horarioSaida) {
+	public static void validarHorario(LocalDateTime horarioEmbarque, LocalDateTime horarioSaida) {
 		if (horarioEmbarque == null || horarioSaida == null) {
 			throw new BusinessException("Horário ausente, insira um novo horário onde a saída é depois do Embarque");
 		}
@@ -127,13 +127,13 @@ public class Voo {
 		}
 	}
 
-	private void verificarDecolagem() {
+	private void validarDecolagem() {
 		if (jaDecolou()) {
 			throw new BusinessException("O Voo já decolou, alterações impossibilitadas");
 		}
 	}
 
-	public static void verificarDados(String entrada, String campo) {
+	public static void validarTextoObrigatorio(String entrada, String campo) {
 		if (entrada == null || entrada.isBlank()) {
 			throw new BusinessException("Erro ao inserir uma informação inválida em " + campo);
 		}
