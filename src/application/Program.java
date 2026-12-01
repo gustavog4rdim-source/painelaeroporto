@@ -11,235 +11,398 @@ import exception.BusinessException;
 
 public class Program {
 
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        PainelAeroporto painel = new PainelAeroporto();
+	public static void main(String[] args) {
+		Scanner sc = new Scanner(System.in);
+		PainelAeroporto painel = new PainelAeroporto();
 
-        int opcao = -1;
+		int opcao = -1;
 
-        while (opcao != 0) {
-            System.out.println();
-            System.out.println("=== PAINEL DE AEROPORTO ===");
-            System.out.println("1 - Cadastrar voo");
-            System.out.println("2 - Listar voos");
-            System.out.println("3 - Alterar dados do voo");
-            System.out.println("4 - Avançar status do voo");
-            System.out.println("5 - Excluir voo");
-            System.out.println("6 - Consultar voo pelo número");
-            System.out.println("0 - Sair");
-            System.out.println("Selecione uma opção:");
+		while (opcao != 0) {
+			System.out.println();
+			System.out.println("=== PAINEL DE AEROPORTO ===");
+			System.out.println("1 - Cadastrar voo");
+			System.out.println("2 - Listar voos");
+			System.out.println("3 - Alterar dados do voo");
+			System.out.println("4 - Alterar status do voo");
+			System.out.println("5 - Excluir voo");
+			System.out.println("6 - Consultar voo pelo número");
+			System.out.println("0 - Sair");
+			System.out.println("Selecione uma opção:");
 
-            try {
-                opcao = Integer.parseInt(sc.nextLine().trim());
+			try {
+				opcao = Integer.parseInt(sc.nextLine().trim());
 
-                switch (opcao) {
-                    case 1:
-                        cadastrarVoo(sc, painel);
-                        break;
+				switch (opcao) {
+					case 1:
+						cadastrarVoo(sc, painel);
+						break;
 
-                    case 2:
-                        listarVoos(painel);
-                        break;
+					case 2:
+						listarVoos(painel);
+						break;
 
-                    case 3:
-                        alterarDados(sc, painel);
-                        break;
+					case 3:
+						alterarDados(sc, painel);
+						break;
 
-                    case 4:
-                        avancarStatus(sc, painel);
-                        break;
+					case 4:
+						alterarStatus(sc, painel);
+						break;
 
-                    case 5:
-                        excluirVoo(sc, painel);
-                        break;
+					case 5:
+						excluirVoo(sc, painel);
+						break;
 
-                    case 6:
-                        consultarVoo(sc, painel);
-                        break;
+					case 6:
+						consultarVoo(sc, painel);
+						break;
 
-                    case 0:
-                        System.out.println("Encerrando o programa...");
-                        break;
+					case 0:
+						System.out.println("Encerrando o programa...");
+						break;
 
-                    default:
-                        System.out.println("Opção inválida!");
-                        break;
-                }
-            } catch (NumberFormatException e) {
-                System.out.println("Opção inválida! Digite um número inteiro.");
-            } catch (DateTimeParseException e) {
-                System.out.println(
-                    "Data inválida! Use dd/MM/aaaa HH:mm. Exemplo: 20/12/2026 14:30"
-                );
-            } catch (BusinessException e) {
-                System.out.println("Erro: " + e.getMessage());
-            }
-        }
+					default:
+						System.out.println("Opção inválida!");
+						break;
+				}
+			} catch (NumberFormatException e) {
+				System.out.println("Opção inválida! Digite um número inteiro.");
+			} catch (DateTimeParseException e) {
+				System.out.println(
+					"Data inválida! Use dd/MM/aaaa HH:mm. Exemplo: 20/12/2026 14:30"
+				);
+			} catch (BusinessException e) {
+				System.out.println("Erro: " + e.getMessage());
+			}
+		}
 
-        sc.close();
-    }
+		sc.close();
+	}
 
-    public static void cadastrarVoo(Scanner sc, PainelAeroporto painel) {
-        System.out.println("=== CADASTRAR VOO ===");
+	private static void cadastrarVoo(Scanner sc, PainelAeroporto painel) {
+		System.out.println("=== CADASTRAR VOO ===");
 
-        System.out.println("Número do voo:");
-        String numeroVoo = sc.nextLine();
+		String numeroVoo = lerNumeroVooParaCadastro(sc, painel);
+		if (numeroVoo == null) {
+			System.out.println("Cadastro cancelado.");
+			return;
+		}
 
-        System.out.println("Companhia aérea:");
-        String companhiaAerea = sc.nextLine();
+		String companhiaAerea = lerTextoValido(sc, "Companhia aérea", "Companhia Aérea");
+		if (companhiaAerea == null) {
+			System.out.println("Cadastro cancelado.");
+			return;
+		}
 
-        System.out.println("Destino:");
-        String destino = sc.nextLine();
+		String destino = lerTextoValido(sc, "Destino", "Destino");
+		if (destino == null) {
+			System.out.println("Cadastro cancelado.");
+			return;
+		}
 
-        System.out.println("Embarque (dd/MM/aaaa HH:mm):");
-        LocalDateTime horarioEmbarque = lerHorario(sc);
+		LocalDateTime horarioEmbarque = lerHorarioComCancelamento(sc, "Embarque");
+		if (horarioEmbarque == null) {
+			System.out.println("Cadastro cancelado.");
+			return;
+		}
 
-        System.out.println("Saída (dd/MM/aaaa HH:mm):");
-        LocalDateTime horarioSaida = lerHorario(sc);
+		LocalDateTime horarioSaida = lerHorarioSaidaComCancelamento(sc, "Saída", horarioEmbarque);
+		if (horarioSaida == null) {
+			System.out.println("Cadastro cancelado.");
+			return;
+		}
 
-        painel.adicionarVoo(
-            numeroVoo,
-            companhiaAerea,
-            horarioEmbarque,
-            horarioSaida,
-            destino
-        );
+		painel.adicionarVoo(
+			numeroVoo,
+			companhiaAerea,
+			horarioEmbarque,
+			horarioSaida,
+			destino
+		);
 
-        System.out.println("Voo cadastrado com sucesso.");
-    }
+		System.out.println("Voo cadastrado com sucesso.");
+	}
 
-    public static void listarVoos(PainelAeroporto painel) {
-        System.out.println(painel.tabelaDeVoos());
-    }
+	private static void listarVoos(PainelAeroporto painel) {
+		System.out.println(painel.tabelaDeVoos());
+	}
 
-    public static void consultarVoo(Scanner sc, PainelAeroporto painel) {
-        System.out.println("Digite o número do voo:");
-        String numeroVoo = sc.nextLine();
+	private static void consultarVoo(Scanner sc, PainelAeroporto painel) {
+		Voo voo = buscarVooComCancelamento(sc, painel);
+		if (voo == null) {
+			System.out.println("Consulta cancelada.");
+			return;
+		}
 
-        System.out.println(painel.buscarVoo(numeroVoo));
-        System.out.println("Consulta realizada com sucesso.");
-    }
+		System.out.println(voo.detalhes());
+		System.out.println("Consulta realizada com sucesso.");
+	}
 
-    public static void alterarDados(Scanner sc, PainelAeroporto painel) {
-        System.out.println("Digite o número do voo:");
-        String numeroVoo = sc.nextLine();
+	private static void alterarDados(Scanner sc, PainelAeroporto painel) {
+		Voo voo = buscarVooComCancelamento(sc, painel);
+		if (voo == null) {
+			System.out.println("Alteração cancelada.");
+			return;
+		}
 
-        Voo voo = painel.buscarVoo(numeroVoo);
+		if (voo.jaDecolou()) {
+			System.out.println("O voo já decolou e não pode ser alterado.");
+			return;
+		}
 
-        if (voo.getStatus() == StatusVoo.DECOLOU) {
-            System.out.println("O voo já decolou e não pode ser alterado.");
-        } else {
-            System.out.println(voo);
-            System.out.println("=== ALTERAR DADOS ===");
-            System.out.println("1 - Companhia aérea");
-            System.out.println("2 - Destino");
-            System.out.println("3 - Horários de embarque e saída");
-            System.out.println("0 - Cancelar");
+		System.out.println(voo.detalhes());
 
-            int escolha = Integer.parseInt(sc.nextLine().trim());
+		while (true) {
+			System.out.println("=== ALTERAR DADOS ===");
+			System.out.println("1 - Companhia aérea");
+			System.out.println("2 - Destino");
+			System.out.println("3 - Horários de embarque e saída");
+			System.out.println("0 - Cancelar");
+			System.out.println("Selecione uma opção:");
 
-            switch (escolha) {
-                case 1:
-                    System.out.println("Nova companhia aérea:");
-                    String companhiaAerea = sc.nextLine();
+			int escolha;
+			try {
+				escolha = Integer.parseInt(sc.nextLine().trim());
+			} catch (NumberFormatException e) {
+				System.out.println("Opção inválida! Digite um número inteiro.");
+				continue;
+			}
 
-                    painel.alterarCompanhiaAerea(numeroVoo, companhiaAerea);
-                    System.out.println("Companhia aérea alterada com sucesso.");
-                    break;
+			switch (escolha) {
+				case 1: {
+					String companhiaAerea = lerTextoValido(sc, "Nova companhia aérea", "Companhia Aérea");
+					if (companhiaAerea == null) {
+						System.out.println("Alteração cancelada.");
+						return;
+					}
+					painel.alterarCompanhiaAerea(voo.getNumeroVoo(), companhiaAerea);
+					System.out.println("Companhia aérea alterada com sucesso.");
+					return;
+				}
 
-                case 2:
-                    System.out.println("Novo destino:");
-                    String destino = sc.nextLine();
+				case 2: {
+					String destino = lerTextoValido(sc, "Novo destino", "Destino");
+					if (destino == null) {
+						System.out.println("Alteração cancelada.");
+						return;
+					}
+					painel.alterarDestino(voo.getNumeroVoo(), destino);
+					System.out.println("Destino alterado com sucesso.");
+					return;
+				}
 
-                    painel.alterarDestino(numeroVoo, destino);
-                    System.out.println("Destino alterado com sucesso.");
-                    break;
+				case 3: {
+					LocalDateTime horarioEmbarque = lerHorarioComCancelamento(sc, "Novo embarque");
+					if (horarioEmbarque == null) {
+						System.out.println("Alteração cancelada.");
+						return;
+					}
+					LocalDateTime horarioSaida = lerHorarioSaidaComCancelamento(sc, "Nova saída", horarioEmbarque);
+					if (horarioSaida == null) {
+						System.out.println("Alteração cancelada.");
+						return;
+					}
+					painel.alterarHorarios(voo.getNumeroVoo(), horarioEmbarque, horarioSaida);
+					System.out.println("Horários alterados com sucesso.");
+					return;
+				}
 
-                case 3:
-                    System.out.println("Novo embarque (dd/MM/aaaa HH:mm):");
-                    LocalDateTime horarioEmbarque = lerHorario(sc);
+				case 0:
+					System.out.println("Alteração cancelada.");
+					return;
 
-                    System.out.println("Nova saída (dd/MM/aaaa HH:mm):");
-                    LocalDateTime horarioSaida = lerHorario(sc);
+				default:
+					System.out.println("Opção inválida! Escolha uma opção entre 0 e 3.");
+					break;
+			}
+		}
+	}
 
-                    painel.alterarHorarios(
-                        numeroVoo,
-                        horarioEmbarque,
-                        horarioSaida
-                    );
+	private static void alterarStatus(Scanner sc, PainelAeroporto painel) {
+		Voo voo = buscarVooComCancelamento(sc, painel);
+		if (voo == null) {
+			System.out.println("Alteração de status cancelada.");
+			return;
+		}
 
-                    System.out.println("Horários alterados com sucesso.");
-                    break;
+		if (voo.jaDecolou()) {
+			System.out.println("O voo já decolou e não pode ter o status alterado.");
+			return;
+		}
 
-                case 0:
-                    System.out.println("Alteração cancelada.");
-                    break;
+		System.out.println("Status atual: " + voo.getStatus());
 
-                default:
-                    System.out.println("Opção inválida! Nenhum dado foi alterado.");
-                    break;
-            }
-        }
-    }
+		StatusVoo[] opcoes = StatusVoo.values();
+		StatusVoo escolhido = null;
 
-    public static void avancarStatus(Scanner sc, PainelAeroporto painel) {
-        System.out.println("Digite o número do voo:");
-        String numeroVoo = sc.nextLine();
+		while (escolhido == null) {
+			System.out.println("=== SELECIONE O NOVO STATUS ===");
+			for (int i = 0; i < opcoes.length; i++) {
+				System.out.println((i + 1) + " - " + opcoes[i]);
+			}
+			System.out.println("0 - Cancelar");
+			System.out.println("Selecione uma opção:");
 
-        Voo voo = painel.buscarVoo(numeroVoo);
+			int escolha;
+			try {
+				escolha = Integer.parseInt(sc.nextLine().trim());
+			} catch (NumberFormatException e) {
+				System.out.println("Opção inválida! Digite um número inteiro.");
+				continue;
+			}
 
-        System.out.println("Status atual: " + voo.getStatus());
-        System.out.println("Próximo status: " + voo.proximoStatus());
-        System.out.println("Confirma o avanço? (S/N)");
+			if (escolha == 0) {
+				System.out.println("Alteração de status cancelada.");
+				return;
+			}
 
-        String confirmacao = sc.nextLine().trim();
+			if (escolha < 1 || escolha > opcoes.length) {
+				System.out.println("Escolha inválida! Selecione um número entre 0 e " + opcoes.length + ".");
+				continue;
+			}
 
-        if (confirmacao.equalsIgnoreCase("S")) {
-            System.out.println(
-                "Status atualizado com sucesso: " + painel.avancarStatus(numeroVoo)
-            );
-        } else if (confirmacao.equalsIgnoreCase("N")) {
-            System.out.println("Avanço cancelado.");
-        } else {
-            System.out.println("Resposta inválida! O status não foi alterado.");
-        }
-    }
+			StatusVoo candidato = opcoes[escolha - 1];
+			try {
+				voo.validarNovoStatus(candidato);
+				escolhido = candidato;
+			} catch (BusinessException e) {
+				System.out.println("Erro: " + e.getMessage());
+			}
+		}
 
-    public static void excluirVoo(Scanner sc, PainelAeroporto painel) {
-        System.out.println("Digite o número do voo:");
-        String numeroVoo = sc.nextLine();
+		if (confirmarAcao(sc, "Confirma a alteração do status de " + voo.getStatus() + " para " + escolhido + "?")) {
+			System.out.println(
+				"Status atualizado com sucesso: " + painel.alterarStatus(voo.getNumeroVoo(), escolhido)
+			);
+		} else {
+			System.out.println("Alteração de status cancelada.");
+		}
+	}
 
-        Voo voo = painel.buscarVoo(numeroVoo);
+	private static void excluirVoo(Scanner sc, PainelAeroporto painel) {
+		Voo voo = buscarVooComCancelamento(sc, painel);
+		if (voo == null) {
+			System.out.println("Exclusão cancelada.");
+			return;
+		}
 
-        if (voo.getStatus() != StatusVoo.DECOLOU) {
-            System.out.println("O voo só pode ser excluído depois de decolar.");
-        } else {
-            System.out.println(voo);
-            System.out.println("Confirma a exclusão? (S/N)");
+		if (!voo.podeSerExcluido()) {
+			System.out.println("O voo só pode ser excluído depois de decolar.");
+			return;
+		}
 
-            String confirmacao = sc.nextLine().trim();
+		System.out.println(voo.detalhes());
 
-            if (confirmacao.equalsIgnoreCase("S")) {
-                painel.removerVoo(numeroVoo);
-                System.out.println("Voo excluído com sucesso.");
-            } else if (confirmacao.equalsIgnoreCase("N")) {
-                System.out.println("Exclusão cancelada.");
-            } else {
-                System.out.println("Resposta inválida! O voo não foi excluído.");
-            }
-        }
-    }
+		if (confirmarAcao(sc, "Confirma a exclusão?")) {
+			painel.removerVoo(voo.getNumeroVoo());
+			System.out.println("Voo excluído com sucesso.");
+		} else {
+			System.out.println("Exclusão cancelada.");
+		}
+	}
 
-    public static LocalDateTime lerHorario(Scanner sc) {
-        String entrada = sc.nextLine().trim();
-        LocalDateTime horario = LocalDateTime.parse(entrada, Voo.FMT);
+	private static String lerNumeroVooParaCadastro(Scanner sc, PainelAeroporto painel) {
+		while (true) {
+			String numeroVoo = lerTextoValido(sc, "Número do voo", "Número do Voo");
+			if (numeroVoo == null) {
+				return null;
+			}
+			if (painel.existeVoo(numeroVoo)) {
+				System.out.println("Erro: Voo já cadastrado.");
+			} else {
+				return numeroVoo;
+			}
+		}
+	}
 
-        if (!Voo.FMT.format(horario).equals(entrada)) {
-            throw new BusinessException(
-                "Data inválida! Informe uma data existente no formato dd/MM/aaaa HH:mm."
-            );
-        }
+	private static String lerTextoValido(Scanner sc, String prompt, String nomeCampo) {
+		while (true) {
+			System.out.println(prompt + " (ou 0 para cancelar):");
+			String entrada = sc.nextLine();
+			if (entrada.trim().equals("0")) {
+				return null;
+			}
+			try {
+				Voo.verificarDados(entrada, nomeCampo);
+				return entrada;
+			} catch (BusinessException e) {
+				System.out.println("Erro: " + e.getMessage());
+			}
+		}
+	}
 
-        return horario;
-    }
+	private static Voo buscarVooComCancelamento(Scanner sc, PainelAeroporto painel) {
+		while (true) {
+			System.out.println("Digite o número do voo (ou 0 para cancelar):");
+			String numeroVoo = sc.nextLine();
+			if (numeroVoo.trim().equals("0")) {
+				return null;
+			}
+			try {
+				return painel.buscarVoo(numeroVoo);
+			} catch (BusinessException e) {
+				System.out.println("Erro: " + e.getMessage());
+			}
+		}
+	}
+
+	private static LocalDateTime lerHorarioComCancelamento(Scanner sc, String prompt) {
+		while (true) {
+			System.out.println(prompt + " (dd/MM/aaaa HH:mm, ou 0 para cancelar):");
+			String entrada = sc.nextLine().trim();
+			if (entrada.equals("0")) {
+				return null;
+			}
+			try {
+				return lerHorario(entrada);
+			} catch (DateTimeParseException e) {
+				System.out.println("Erro: Data inválida! Use dd/MM/aaaa HH:mm. Exemplo: 20/12/2026 14:30");
+			} catch (BusinessException e) {
+				System.out.println("Erro: " + e.getMessage());
+			}
+		}
+	}
+
+	private static LocalDateTime lerHorarioSaidaComCancelamento(
+			Scanner sc, String prompt, LocalDateTime horarioEmbarque) {
+		while (true) {
+			LocalDateTime horarioSaida = lerHorarioComCancelamento(sc, prompt);
+			if (horarioSaida == null) {
+				return null;
+			}
+			try {
+				Voo.verificarHorario(horarioEmbarque, horarioSaida);
+				return horarioSaida;
+			} catch (BusinessException e) {
+				System.out.println("Erro: " + e.getMessage());
+			}
+		}
+	}
+
+	private static LocalDateTime lerHorario(String entrada) {
+		LocalDateTime horario = LocalDateTime.parse(entrada, Voo.FMT);
+
+		if (!Voo.FMT.format(horario).equals(entrada)) {
+			throw new BusinessException(
+				"Data inválida! Informe uma data existente no formato dd/MM/aaaa HH:mm."
+			);
+		}
+
+		return horario;
+	}
+
+	private static boolean confirmarAcao(Scanner sc, String mensagem) {
+		while (true) {
+			System.out.println(mensagem + " (S/N)");
+			String confirmacao = sc.nextLine().trim();
+			if (confirmacao.equalsIgnoreCase("S")) {
+				return true;
+			}
+			if (confirmacao.equalsIgnoreCase("N") || confirmacao.equals("0")) {
+				return false;
+			}
+			System.out.println("Resposta inválida! Digite S para confirmar ou N para cancelar.");
+		}
+	}
+
 }
